@@ -239,6 +239,24 @@ editor:
         - { name: 'right', className: 'text-end' }
 ```
 
+### contentsCss Selectors Are Prefixed
+
+TYPO3 rewrites every selector of a `contentsCss` file to
+`#<editor-id> .ck-content <selector>`, plus `.ck-fullscreen__editable .ck-content <selector>`
+when the toolbar has `fullscreen`; a leading `:root`, `html` or `body` is replaced
+by the prefix instead (`:root` becomes `#<editor-id> .ck-content`) (`prefixContentsCss()` in
+`rte_ckeditor/Resources/Public/JavaScript/ckeditor5.js`, v13.4.41 and v14.3.13).
+`.ck-content` is the editable root, the same element that carries
+`.ck-editor__editable` (`EditableUIView` sets both, CKEditor v41.0.0 and v47.0.0), so a selector starting with `.ck-editor__editable` never
+matches the editable root; it can still match a nested editable such as an image
+caption, which carries the class too (rte_ckeditor_image [f476cc45](https://github.com/lufox-digital/t3x-rte_ckeditor_image/commit/f476cc4540762030f16441cad0385819bbd0beff); [3c87890f](https://github.com/lufox-digital/t3x-rte_ckeditor_image/commit/3c87890faaa9ce9d9cdf63e8d9fc38d33cbf44e9) found the old
+rules had been dead code all along).
+
+- Write selectors relative to the content: `figure.image`, not
+  `.ck-editor__editable figure.image`.
+- Prove that a rule applies: in the running editor, read `getComputedStyle()` of
+  the target element. A rule that never matches looks like a rule with no effect.
+
 ## PHP Registration
 
 ### Preset Registration
@@ -337,6 +355,7 @@ return [
 // Resources/Public/JavaScript/Ckeditor/Plugins/MyPlugin.js
 import { Plugin } from '@ckeditor/ckeditor5-core';
 import { ButtonView } from '@ckeditor/ckeditor5-ui';
+import { getBackendLabel } from './backend-label.js';
 
 export default class MyPlugin extends Plugin {
     static get pluginName() {
@@ -351,7 +370,8 @@ export default class MyPlugin extends Plugin {
             const buttonView = new ButtonView(locale);
 
             buttonView.set({
-                label: 'My Plugin',
+                // XLIFF label with English fallback (plugin-development.md, "User-Visible Labels")
+                label: getBackendLabel('my_extension.myPlugin', 'My Plugin'),
                 tooltip: true,
                 withText: true
             });
@@ -713,6 +733,23 @@ editor:
         - { name: 'imageResize:50', value: '50', label: '50%' }
         - { name: 'imageResize:75', value: '75', label: '75%' }
 ```
+
+### Image Style Variants
+
+Offer each image style in every toolbar that shows its siblings, and style it
+for every element it can be applied to. A balloon toolbar listed left, center and
+right but not inline (rte_ckeditor_image [f05c9278](https://github.com/lufox-digital/t3x-rte_ckeditor_image/commit/f05c9278ef73b9b400c6cc92065704624625d761)), and
+`figure.image-inline` had no CSS rule ([9840c21a](https://github.com/lufox-digital/t3x-rte_ckeditor_image/commit/9840c21a5837f9481f1238b7db0154a034929140)). Write these rules
+against the output classes (`figure.image-inline`, `img.image-inline`), never
+against `.ck-widget` (see ckeditor5-architecture.md, "Widget Layout Belongs to
+CKEditor"). If your editing view puts the style class on the widget element
+itself (CKEditor's native image does), that rule applies to the class: in
+contentsCss set what CKEditor's `imagestyle.css` sets on style classes
+(`float`, `clear`, `margin`, `max-width`), and put `display` and
+`vertical-align` in the frontend CSS only. The native inline image is
+`inline-flex` in the editor, so the same properties on its inner `img` have no
+effect. rte_ckeditor_image could set them on `figure.image-inline` because that
+class never reaches its editing view.
 
 ## PageTSConfig Integration
 
