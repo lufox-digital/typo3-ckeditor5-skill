@@ -80,7 +80,11 @@ adds its own link badge then shows two icons (rte_ckeditor_image
 - In the editing downcast, do not wrap the image in `<a>`; keep the link in the
   model and the data downcast, and render the badge instead.
 - Hide the native icon with the selectors of the `ckeditor5-link` CSS your
-  version ships; read them there instead of copying them from another plugin.
+  version ships, read there instead of copied from another plugin. In
+  contentsCss drop their `.ck.ck-editor__editable` start, which never matches
+  after TYPO3's prefixing (typo3-integration.md, "contentsCss Selectors Are
+  Prefixed"): `figure.image > a::after, a span.image-inline::after { display: none; }`.
+  The prefixed ID selector outranks CKEditor's rule.
 
 ## Pitfall: View Elements Are Not DOM Elements
 

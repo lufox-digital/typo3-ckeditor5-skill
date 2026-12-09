@@ -202,6 +202,8 @@ dialogEl.querySelector('.my-class');
 Replace jQuery DOM construction with a small helper:
 
 ```javascript
+import { getBackendLabel } from './backend-label.js'; // see "User-Visible Labels"
+
 /**
  * Create an element, set className, optionally append to parent.
  */
