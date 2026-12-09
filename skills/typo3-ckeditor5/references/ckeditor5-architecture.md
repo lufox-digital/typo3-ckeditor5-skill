@@ -67,7 +67,9 @@ proven one.
 - CKEditor already sets `position: relative` on every `.ck-widget`
   (`ckeditor5-widget/theme/widget.css`) and `display: table` on a block
   `.image` (`ckeditor5-image/theme/image.css`, both at v47.0.0); an overlay
-  needs no extra positioning, and restating these values changes nothing.
+  needs no extra positioning. Do not restate the figure's `display`: CKEditor
+  switches a resized image to `display: block` (`.image.image_resized` in
+  `imageresize.css`), and a prefixed contentsCss rule would override that.
 - What CKEditor's own `ckeditor5-image/theme/imagestyle.css` sets on style
   classes (`float`, `clear`, `margin`, `max-width`) is safe on the widget
   element too.
