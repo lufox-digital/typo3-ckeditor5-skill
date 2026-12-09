@@ -379,4 +379,5 @@ content is replaced. In the image browser of rte_ckeditor_image, clicking a file
 did nothing after a folder change, because the handlers were bound to the first
 file list only ([838610a6](https://github.com/lufox-digital/t3x-rte_ckeditor_image/commit/838610a67a8f3962eb4b77dcb6d39389b8b03f66)). Delegate from a container that survives the
 change, or re-bind when a `MutationObserver` on that container reports
-`childList` mutations.
+`childList` mutations. When an iframe navigates, its whole document is
+replaced: re-bind to the new `contentDocument` in the iframe's `load` handler.
