@@ -49,25 +49,28 @@ the image width on the figure wherever it is rendered:
   when the width is above 0 ([2ada4d48](https://github.com/lufox-digital/t3x-rte_ckeditor_image/commit/2ada4d48760d56b23c9e44bda631951e3c89133e))
 - `overflow-wrap: break-word` on the figcaption for long words and URLs
 
-Do not size the editing figure with `display: table` in contentsCss; see
+Leave the editing figure's `display` to CKEditor; see
 [Widget Layout Belongs to CKEditor](#widget-layout-belongs-to-ckeditor).
 
 **CSS scoping:** Use `figure.image figcaption` (not bare `figure figcaption`) to target only CKEditor-generated figures and avoid affecting other `<figcaption>` elements on the page.
 
 ## Widget Layout Belongs to CKEditor
 
-Never set `display` or `vertical-align` on `.ck-widget` elements through
-contentsCss (`display: table` on a block figure included), nor `position` on
-inline widgets. CKEditor manages widget layout; overriding it breaks the caret,
-and typing before or after an inline image fails
-(rte_ckeditor_image [184a4321](https://github.com/lufox-digital/t3x-rte_ckeditor_image/commit/184a4321dd39f5d99084f86013c60ff8eafda8d6), [3c87890f](https://github.com/lufox-digital/t3x-rte_ckeditor_image/commit/3c87890faaa9ce9d9cdf63e8d9fc38d33cbf44e9)).
+Do not change the `display` or `vertical-align` of an inline widget through
+contentsCss (`inline-block`, `inline-table`, `vertical-align: middle`).
+rte_ckeditor_image had such rules when typing before or after an inline image
+failed, and the failure went away when they were removed
+([184a4321](https://github.com/lufox-digital/t3x-rte_ckeditor_image/commit/184a4321dd39f5d99084f86013c60ff8eafda8d6), [3c87890f](https://github.com/lufox-digital/t3x-rte_ckeditor_image/commit/3c87890faaa9ce9d9cdf63e8d9fc38d33cbf44e9)). Each commit removed several rules at
+once, so neither isolates the property; treat this as the likely cause, not a
+proven one.
 
-- Add only what an overlay needs, and only where it is shown: set
-  `position: relative` as an inline style in the editing downcast when the
-  widget has an indicator, not on every widget ([e1cfb0ab](https://github.com/lufox-digital/t3x-rte_ckeditor_image/commit/e1cfb0abac06bf73709079906d307e193f6f14ea)).
+- CKEditor already sets `position: relative` on every `.ck-widget`
+  (`ckeditor5-widget/theme/widget.css`) and `display: table` on a block
+  `.image` (`ckeditor5-image/theme/image.css`, both at v47.0.0); an overlay
+  needs no extra positioning, and restating these values changes nothing.
 - What CKEditor's own `ckeditor5-image/theme/imagestyle.css` sets on style
-  classes (`float`, `clear`, horizontal `margin`, `max-width`) is safe on the
-  widget element too.
+  classes (`float`, `clear`, `margin`, `max-width`) is safe on the widget
+  element too.
 - After any widget CSS change, put the caret before and after a block and an
   inline widget and type.
 
