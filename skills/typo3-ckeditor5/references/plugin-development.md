@@ -13,6 +13,15 @@ false positive on `getAttribute('data-*')` calls inside converter
 callbacks. This file covers TYPO3-specific plugin wiring and other
 gotchas found building CKE5 plugins for TYPO3.
 
+## Contents
+
+- [TYPO3 Integration](#typo3-integration)
+- [Consumable API - Preventing Duplicate Processing](#consumable-api---preventing-duplicate-processing)
+- [Native DOM Patterns for CKEditor Plugin Dialogs](#native-dom-patterns-for-ckeditor-plugin-dialogs)
+- [User-Visible Labels](#user-visible-labels)
+- [Dialogs: Every Entry Point, Every Value](#dialogs-every-entry-point-every-value)
+- [Content Replaced Inside a Modal](#content-replaced-inside-a-modal)
+
 ## TYPO3 Integration
 
 ### Bundle for TYPO3
@@ -206,8 +215,9 @@ function h(tag, className, parent) {
 // Usage
 const wrapper = h('div', 'image-manipulation');
 const row     = h('div', 'row', wrapper);
+const labels  = await getTranslations(); // XLIFF labels from the backend, see "User-Visible Labels"
 const label   = h('label', 'form-label', row);
-label.textContent = 'Width';
+label.textContent = labels.width || 'Width'; // English fallback
 ```
 
 **Security:** Never use `insertAdjacentHTML` with interpolated values -- this triggers CodeQL `js/xss-through-dom` alerts. Always use `createElement` + `textContent` for user-visible strings.
@@ -305,3 +315,63 @@ element.addEventListener('wheel', (e) => {
     zoom += e.deltaY < 0 ? 0.1 : -0.1;
 }, { passive: false }); // passive: false required to allow preventDefault()
 ```
+
+## User-Visible Labels
+
+Every string the editor sees comes from XLIFF: button labels, tooltips,
+`ariaLabel`s, dialog field labels, modal titles, status and error texts. Never
+type them into the JS (rte_ckeditor_image [6f783da7](https://github.com/lufox-digital/t3x-rte_ckeditor_image/commit/6f783da7d44ae44eafb917623ab0968f08c2b586), [fd4968d3](https://github.com/lufox-digital/t3x-rte_ckeditor_image/commit/fd4968d3ccae5ad3881401fa26c047c33aabc957),
+[c062738f](https://github.com/lufox-digital/t3x-rte_ckeditor_image/commit/c062738f8dc502f4968ab7973db890baf4c20c9f), [428fb329](https://github.com/lufox-digital/t3x-rte_ckeditor_image/commit/428fb329521aaebbfbe318b44d8b2fe4882e4570), [0db1f537](https://github.com/lufox-digital/t3x-rte_ckeditor_image/commit/0db1f537bb17a22821c2c0dc39e1a08189796c36)).
+
+- Deliver the labels from the backend, fetched once and cached: the
+  `getTranslations()` of rte_ckeditor_image reads them as `lang` from its own
+  backend route. Where the extension registers its labels in `TYPO3.lang`,
+  read them with `getBackendLabel()` below.
+- Read every label with an English fallback (`labels.width || 'Width'`), so a
+  missing key or a failed request shows English, never `undefined`.
+- A label lookup never throws. Keep the cache where every caller can reach it: a
+  module-level function that read a class-scoped cache threw a TypeError
+  ([bdb6ecac](https://github.com/lufox-digital/t3x-rte_ckeditor_image/commit/bdb6ecacd675d019b53d7433ef9004b7af1fc76b)). Do not index `TYPO3.lang` directly: in the content frame
+  it can be undefined, the lookup threw before `Modal.advanced()`, and
+  "Browse..." did nothing ([cdf38d4e](https://github.com/lufox-digital/t3x-rte_ckeditor_image/commit/cdf38d4ea8c2c3271b1196c390041242eafe13af)). Guard each scope:
+
+```javascript
+export function getBackendLabel(key, fallback = '') {
+    for (const scope of [() => globalThis, () => globalThis.top]) {
+        try {
+            const label = scope()?.TYPO3?.lang?.[key];
+            if (typeof label === 'string' && label !== '') {
+                return label;
+            }
+        } catch {
+            // cross-origin top frame: keep looking
+        }
+    }
+    return fallback;
+}
+```
+
+## Dialogs: Every Entry Point, Every Value
+
+A plugin dialog is often reachable from the toolbar, a balloon toolbar,
+double-click and the context menu. Build the dialog input from the selected model
+element in one function and call it from every entry point. The toolbar button of
+rte_ckeditor_image passed no caption while balloon and double-click did, so
+saving without a change deleted the caption ([a9a23507](https://github.com/lufox-digital/t3x-rte_ckeditor_image/commit/a9a2350749ef58bc4d62f929eaedc0017a1f0d5c)).
+
+- Read the attribute names the model really uses: reading `dataCaption` while
+  the model stored `htmlDataCaption` lost every caption typed in the dialog
+  ([c67990de](https://github.com/lufox-digital/t3x-rte_ckeditor_image/commit/c67990de5770ccf0019d61ff7076728ae0d58f3e)).
+- Write every control back on save, the "off" state included: an unchecked
+  checkbox removes its attribute ([31613889](https://github.com/lufox-digital/t3x-rte_ckeditor_image/commit/316138897f27fb81da4a0b23b4974c1ce5dd97f7)).
+- Test per entry point: open, save without a change, reopen; then change each
+  control, save, reopen.
+
+## Content Replaced Inside a Modal
+
+Listeners bound once to elements inside a modal or iframe stop working when that
+content is replaced. In the image browser of rte_ckeditor_image, clicking a file
+did nothing after a folder change, because the handlers were bound to the first
+file list only ([838610a6](https://github.com/lufox-digital/t3x-rte_ckeditor_image/commit/838610a67a8f3962eb4b77dcb6d39389b8b03f66)). Delegate from a container that survives the
+change, or re-bind when a `MutationObserver` on that container reports
+`childList` mutations.

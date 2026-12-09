@@ -100,7 +100,7 @@ typo3-ckeditor5-skill/
 │   ├── SKILL.md                          # Skill metadata and core patterns
 │   ├── checkpoints.yaml                  # CK-XX checkpoints for assessment tools
 │   ├── references/
-│   │   ├── ckeditor5-architecture.md     # CKEditor 5 gotchas (figcaption, view vs DOM)
+│   │   ├── ckeditor5-architecture.md     # CKEditor 5 gotchas (figcaption, widget CSS, view vs DOM)
 │   │   ├── typo3-integration.md          # TYPO3-specific integration patterns
 │   │   ├── plugin-development.md         # TYPO3 plugin wiring and gotchas
 │   │   └── migration-guide.md            # CKEditor 4 to 5 migration

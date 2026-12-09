@@ -56,6 +56,7 @@ import { Plugin } from '@ckeditor/ckeditor5-core';
 import { Widget, toWidget } from '@ckeditor/ckeditor5-widget';
 import { Command } from '@ckeditor/ckeditor5-core';
 import { ButtonView } from '@ckeditor/ckeditor5-ui';
+import { getBackendLabel } from './backend-label.js';
 
 export default class MyPlugin extends Plugin {
     static get requires() {
@@ -103,7 +104,8 @@ export default class MyPlugin extends Plugin {
     _defineUI() {
         this.editor.ui.componentFactory.add('myWidget', locale => {
             const button = new ButtonView(locale);
-            button.set({ label: 'Insert Widget', tooltip: true });
+            // XLIFF label with English fallback (plugin-development.md, "User-Visible Labels")
+            button.set({ label: getBackendLabel('my_extension.insertWidget', 'Insert Widget'), tooltip: true });
             button.on('execute', () => {
                 this.editor.execute('insertMyWidget');
             });
