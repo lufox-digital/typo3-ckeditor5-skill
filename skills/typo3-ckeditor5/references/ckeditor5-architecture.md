@@ -56,15 +56,18 @@ Do not size the editing figure with `display: table` in contentsCss; see
 
 ## Widget Layout Belongs to CKEditor
 
-Never set `display`, `margin` or `vertical-align` on `.ck-widget` elements
-through contentsCss, nor `position` on inline widgets. CKEditor manages widget
-layout; overriding it breaks the caret, and typing before or after an inline
-image fails
+Never set `display` or `vertical-align` on `.ck-widget` elements through
+contentsCss (`display: table` on a block figure included), nor `position` on
+inline widgets. CKEditor manages widget layout; overriding it breaks the caret,
+and typing before or after an inline image fails
 (rte_ckeditor_image [184a4321](https://github.com/lufox-digital/t3x-rte_ckeditor_image/commit/184a4321dd39f5d99084f86013c60ff8eafda8d6), [3c87890f](https://github.com/lufox-digital/t3x-rte_ckeditor_image/commit/3c87890faaa9ce9d9cdf63e8d9fc38d33cbf44e9)).
 
 - Add only what an overlay needs, and only where it is shown: set
   `position: relative` as an inline style in the editing downcast when the
   widget has an indicator, not on every widget ([e1cfb0ab](https://github.com/lufox-digital/t3x-rte_ckeditor_image/commit/e1cfb0abac06bf73709079906d307e193f6f14ea)).
+- What CKEditor's own `ckeditor5-image/theme/imagestyle.css` sets on style
+  classes (`float`, `clear`, horizontal `margin`, `max-width`) is safe on the
+  widget element too.
 - After any widget CSS change, put the caret before and after a block and an
   inline widget and type.
 
