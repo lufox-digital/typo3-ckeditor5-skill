@@ -308,7 +308,9 @@ _defineUI() {
         const button = new ButtonView(locale);
 
         button.set({
-            label: editor.t('Insert Info Box'),
+            // XLIFF label with English fallback; getBackendLabel from ./backend-label.js
+            // (plugin-development.md, User-Visible Labels)
+            label: getBackendLabel('my_extension.insertInfoBox', 'Insert Info Box'),
             icon: infoBoxIcon,
             tooltip: true
         });

@@ -71,8 +71,9 @@ image fails
 ## Your Own State Indicator Replaces CKEditor's
 
 CKEditor's link styles draw a `::after` link icon on a linked image in the
-editing view (`figure.image > a` and `a span.image-inline` in
-`ckeditor5-link/theme/linkimage.css`, tags v41.0.0 and v47.0.0). A plugin that
+editing view (`figure.image > a` and `a span.image-inline`, positioned in
+`ckeditor5-link/theme/linkimage.css` and drawn by
+`ckeditor5-theme-lark/theme/ckeditor5-link/linkimage.css`, tags v41.0.0 and v47.0.0). A plugin that
 adds its own link badge then shows two icons (rte_ckeditor_image
 [655e0897](https://github.com/lufox-digital/t3x-rte_ckeditor_image/commit/655e08973dadd01b077443cfb08ab44de00e61f8), [30af67b1](https://github.com/lufox-digital/t3x-rte_ckeditor_image/commit/30af67b1226c2fb41b0506555410e2cf8a1a2311)). Show one:
 

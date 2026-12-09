@@ -215,9 +215,8 @@ function h(tag, className, parent) {
 // Usage
 const wrapper = h('div', 'image-manipulation');
 const row     = h('div', 'row', wrapper);
-const labels  = await getTranslations(); // XLIFF labels from the backend, see "User-Visible Labels"
 const label   = h('label', 'form-label', row);
-label.textContent = labels.width || 'Width'; // English fallback
+label.textContent = getBackendLabel('my_extension.width', 'Width'); // XLIFF label, English fallback ("User-Visible Labels")
 ```
 
 **Security:** Never use `insertAdjacentHTML` with interpolated values -- this triggers CodeQL `js/xss-through-dom` alerts. Always use `createElement` + `textContent` for user-visible strings.
@@ -333,7 +332,11 @@ type them into the JS (rte_ckeditor_image [6f783da7](https://github.com/lufox-di
   module-level function that read a class-scoped cache threw a TypeError
   ([bdb6ecac](https://github.com/lufox-digital/t3x-rte_ckeditor_image/commit/bdb6ecacd675d019b53d7433ef9004b7af1fc76b)). Do not index `TYPO3.lang` directly: in the content frame
   it can be undefined, the lookup threw before `Modal.advanced()`, and
-  "Browse..." did nothing ([cdf38d4e](https://github.com/lufox-digital/t3x-rte_ckeditor_image/commit/cdf38d4ea8c2c3271b1196c390041242eafe13af)). Guard each scope:
+  "Browse..." did nothing ([cdf38d4e](https://github.com/lufox-digital/t3x-rte_ckeditor_image/commit/cdf38d4ea8c2c3271b1196c390041242eafe13af)). Guard each scope.
+  Save this helper as `backend-label.js` next to your plugin; the examples in
+  this skill import it from there. It is not a TYPO3 API: TYPO3's `lll()` from
+  `@typo3/core/lit-helper.js` does a similar lookup but returns `''` and takes
+  no fallback.
 
 ```javascript
 export function getBackendLabel(key, fallback = '') {
