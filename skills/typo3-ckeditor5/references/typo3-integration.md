@@ -740,7 +740,12 @@ right but not inline (rte_ckeditor_image [f05c9278](https://github.com/lufox-dig
 `figure.image-inline` had no CSS rule ([9840c21a](https://github.com/lufox-digital/t3x-rte_ckeditor_image/commit/9840c21a5837f9481f1238b7db0154a034929140)). Write these rules
 against the output classes (`figure.image-inline`, `img.image-inline`), never
 against `.ck-widget` (see ckeditor5-architecture.md, "Widget Layout Belongs to
-CKEditor").
+CKEditor"). If your editing view puts the style class on the widget element
+itself (CKEditor's native image does), a contentsCss rule for that class may
+set only properties CKEditor does not manage, such as `float`; put `display`,
+`margin` and `vertical-align` on the inner `img` or in the frontend CSS.
+rte_ckeditor_image could set them on `figure.image-inline` because its inline
+widget is a separate `span`.
 
 ## PageTSConfig Integration
 
