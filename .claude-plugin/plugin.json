@@ -1,6 +1,6 @@
 {
   "name": "typo3-ckeditor5",
-  "version": "1.9.5",
+  "version": "1.9.6",
   "description": "CKEditor 5 development for TYPO3 v12+ with plugins and migration",
   "author": {
     "name": "Lufox Digital GmbH",
