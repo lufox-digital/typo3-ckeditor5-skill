@@ -16,7 +16,6 @@ typo3-ckeditor5-skill/
 │   └── references/              # Reference guides (architecture, integration, migration)
 ├── tests/                       # Behavioural tests for the scripts (tests.yml)
 ├── evals/                       # Skill evaluation tests
-├── Build/                       # Build utilities
 ├── .github/workflows/           # CI (lint, tests, eval-validate, security, harness-verify, release, …)
 ├── composer.json                # PHP package definition
 └── docs/                        # Architecture and planning docs
@@ -30,7 +29,7 @@ No Makefile or build scripts defined. Key operations:
 
 - Install PHP dependencies: run `composer` with `install`
 - Verify CKEditor 5 setup of an extension: `bash skills/typo3-ckeditor5/scripts/verify-ckeditor5.sh <extension-dir>` (default: current directory)
-- Run the tests: `bash tests/verify-ckeditor5.sh` and `bash tests/check-plugin-version.sh`
+- Run the tests: `bash tests/verify-ckeditor5.sh`
 - Verify harness maturity: `bash scripts/verify-harness.sh --format=text --status`
 
 ## Rules

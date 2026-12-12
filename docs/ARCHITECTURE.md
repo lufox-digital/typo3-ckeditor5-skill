@@ -30,7 +30,7 @@ The typo3-ckeditor5-skill is an AI agent skill that provides expert guidance for
 
 ### Tests (`tests/`)
 
-- Behavioural tests for `verify-ckeditor5.sh`, `Build/Scripts/check-plugin-version.sh` and `Build/hooks/pre-push`, run by `.github/workflows/tests.yml`.
+- Behavioural tests for `verify-ckeditor5.sh`, run by `.github/workflows/tests.yml`.
 
 ## Key Concepts
 
