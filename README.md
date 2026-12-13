@@ -108,7 +108,6 @@ typo3-ckeditor5-skill/
 │       └── verify-ckeditor5.sh           # Verification script
 ├── tests/                                # Behavioural tests for the scripts
 ├── evals/                                # Skill evaluation suite and A/B runner
-├── Build/                                # Version check and pre-push hook
 └── docs/                                 # Architecture and security assurance case
 ```
 
@@ -143,15 +142,13 @@ Open issues and pull requests on [GitHub](https://github.com/lufox-digital/typo3
 
 ### Tests
 
-The behavioural tests live in `tests/` and run offline; they need bash, git, find, grep and python3:
+The behavioural tests live in `tests/` and run offline; they need bash, find and grep:
 
 ```bash
-bash tests/verify-ckeditor5.sh      # skills/typo3-ckeditor5/scripts/verify-ckeditor5.sh
-bash tests/check-plugin-version.sh  # Build/Scripts/check-plugin-version.sh and Build/hooks/pre-push
+bash tests/verify-ckeditor5.sh  # skills/typo3-ckeditor5/scripts/verify-ckeditor5.sh
 ```
 
 - `tests/verify-ckeditor5.sh` builds fixture extension directories (empty, complete, with empty configuration directories, with a weak preset and plugin, with CKEditor 4 remnants, with four warnings to pin the significant-warnings threshold, with a file name containing a space) and checks the verifier's exit code, that every section runs, the individual findings and the exact warning count.
-- `tests/check-plugin-version.sh` builds throwaway git repositories and checks that a semver tag at `HEAD` must match the version in `.claude-plugin/plugin.json`, and that the pre-push hook passes the result on.
 
 Each check prints `ok` or `FAIL`; a `FAIL` line names the expectation that was not met and is followed by the script's output. A test file exits 1 when any check failed. In CI, the Skill Tests workflow (`.github/workflows/tests.yml`) runs every `tests/**/*.sh` on each pull request and on pushes to `main`, and fails when the repository ships scripts under `skills/*/scripts/` but no test ran.
 
@@ -160,7 +157,7 @@ The skill's Markdown is not executed. Skill Validation checks its structure, and
 ### Dependencies
 
 - **Composer:** `composer.json` requires `netresearch/composer-agent-skill-plugin` (`*`, the latest release at install time), which installs the skill into a PHP project. No `composer.lock` is committed (`.gitignore`).
-- **Scripts:** `verify-ckeditor5.sh` needs bash, `find`, `grep`, `wc` and `basename`; `check-plugin-version.sh` needs git and python3. Nothing is installed by them.
+- **Scripts:** `verify-ckeditor5.sh` needs bash, `find`, `grep`, `wc` and `basename`. Nothing is installed by it.
 - **Development tools:** the hooks in `.pre-commit-config.yaml` are pinned by `rev:`. Renovate ([`renovate.json`](renovate.json), `config:recommended` with the pre-commit manager enabled) proposes updates for them. The Composer requirement has no version range and no lock file, so there is nothing for it to update.
 - **CI:** the workflows call reusable workflows of `netresearch/.github`, `netresearch/skill-repo-skill` and `netresearch/typo3-ci-workflows`; those reusables pin the actions they use by commit SHA.
 

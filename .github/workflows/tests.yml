@@ -4,8 +4,7 @@
 name: Skill Tests
 
 # Runs this repo's behavioural tests (tests/*.sh) via the skill-repo-skill
-# reusable: skills/typo3-ckeditor5/scripts/verify-ckeditor5.sh,
-# Build/Scripts/check-plugin-version.sh and the pre-push hook. The other
+# reusable: skills/typo3-ckeditor5/scripts/verify-ckeditor5.sh. The other
 # workflows validate structure, lint and security; none of them executes a
 # script. Not part of the central skill template, so it carries its own notice.
 
